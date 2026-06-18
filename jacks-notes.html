@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Jack's Notes</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap');
+
+  :root {
+    --ink:     #0f1117;
+    --steel:   #1c2333;
+    --slate:   #2e3a50;
+    --mist:    #8292ab;
+    --fog:     #c8d1df;
+    --paper:   #f2f5f9;
+    --white:   #ffffff;
+    --signal:  #2563eb;
+    --signal2: #1d4ed8;
+    --pulse:   #ef4444;
+    --ok:      #16a34a;
+    --amber:   #d97706;
+    --radius:  12px;
+    --shadow:  0 2px 12px rgba(15,17,23,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--steel);
+    color: var(--white);
+    padding: 20px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(15,17,23,0.25);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .wordmark {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--white);
+  }
+  .wordmark span {
+    color: var(--signal);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    display: block;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-top: 1px;
+  }
+  .note-count {
+    background: var(--slate);
+    color: var(--fog);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── TABS ─── */
+  .tabs {
+    display: flex;
+    background: var(--steel);
+    padding: 0 20px 0;
+    gap: 4px;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mist);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .tab.active {
+    color: var(--white);
+    border-bottom-color: var(--signal);
+  }
+
+  /* ─── VIEWS ─── */
+  .view { display: none; padding: 16px; }
+  .view.active { display: block; }
+
+  /* ─── FORM CARD ─── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--mist);
+    margin-bottom: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ─── FIELDS ─── */
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate);
+    margin-bottom: 5px;
+    letter-spacing: 0.2px;
+  }
+  input[type="text"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid var(--fog);
+    border-radius: 8px;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--signal);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+  }
+  textarea {
+    resize: none;
+    line-height: 1.55;
+  }
+
+  /* ─── VOICE BUTTON ─── */
+  .voice-wrap {
+    position: relative;
+  }
+  .voice-wrap textarea {
+    padding-right: 50px;
+  }
+  .mic-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: var(--signal);
+    color: var(--white);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .mic-btn:hover { background: var(--signal2); }
+  .mic-btn.recording {
+    background: var(--pulse);
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
+    50%      { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+  }
+  .mic-btn svg { width: 16px; height: 16px; }
+
+  /* ─── SENTIMENT / RAG ─── */
+  .rag-row {
+    display: flex;
+    gap: 8px;
+  }
+  .rag-btn {
+    flex: 1;
+    padding: 10px 6px;
+    border-radius: 8px;
+    border: 1.5px solid var(--fog);
+    font-family: 'Sora', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--paper);
+    color: var(--slate);
+    transition: all 0.15s;
+  }
+  .rag-btn.selected-red   { background: #fef2f2; border-color: var(--pulse); color: var(--pulse); }
+  .rag-btn.selected-amber { background: #fffbeb; border-color: var(--amber); color: var(--amber); }
+  .rag-btn.selected-green { background: #f0fdf4; border-color: var(--ok); color: var(--ok); }
+
+  /* ─── TAGS ─── */
+  .tag-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .tag {
+    padding: 5px 11px;
+    border-radius: 20px;
+    border: 1.5px solid var(--fog);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate);
+    background: var(--paper);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tag.selected {
+    background: var(--steel);
+    color: var(--white);
+    border-color: var(--steel);
+  }
+
+  /* ─── ACTION BUTTONS ─── */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .btn {
+    flex: 1;
+    padding: 13px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.1px;
+  }
+  .btn-primary {
+    background: var(--signal);
+    color: var(--white);
+  }
+  .btn-primary:active { background: var(--signal2); }
+  .btn-ghost {
+    background: var(--paper);
+    color: var(--slate);
+    border: 1.5px solid var(--fog);
+  }
+  .btn-ghost:active { background: var(--fog); }
+  .btn-danger {
+    background: #fef2f2;
+    color: var(--pulse);
+    border: 1.5px solid #fecaca;
+  }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--steel);
+    color: var(--white);
+    padding: 11px 20px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.25s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 200;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ─── NOTE CARDS LIST ─── */
+  .search-bar {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .search-bar input {
+    padding-left: 38px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--mist);
+    pointer-events: none;
+  }
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1.5px solid var(--fog);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate);
+    background: var(--white);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-chip.active {
+    background: var(--steel);
+    color: var(--white);
+    border-color: var(--steel);
+  }
+
+  .note-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: transform 0.1s;
+    border-left: 4px solid var(--fog);
+  }
+  .note-card:active { transform: scale(0.99); }
+  .note-card.rag-red    { border-left-color: var(--pulse); }
+  .note-card.rag-amber  { border-left-color: var(--amber); }
+  .note-card.rag-green  { border-left-color: var(--ok); }
+  .note-card.rag-none   { border-left-color: var(--fog); }
+
+  .nc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6px;
+  }
+  .nc-company {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    flex: 1;
+    padding-right: 10px;
+  }
+  .nc-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mist);
+    white-space: nowrap;
+  }
+  .nc-contact {
+    font-size: 12px;
+    color: var(--mist);
+    margin-bottom: 6px;
+  }
+  .nc-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .nc-tag {
+    background: var(--paper);
+    color: var(--slate);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .nc-preview {
+    font-size: 13px;
+    color: var(--slate);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .nc-followup {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--amber);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--mist);
+  }
+  .empty-state svg { margin-bottom: 14px; opacity: 0.4; }
+  .empty-state h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .empty-state p  { font-size: 13px; }
+
+  /* ─── DETAIL VIEW ─── */
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--signal);
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 16px;
+  }
+  .detail-header {
+    background: var(--steel);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    color: var(--white);
+  }
+  .detail-company {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .detail-meta {
+    font-size: 12px;
+    opacity: 0.65;
+    font-family: 'DM Mono', monospace;
+  }
+  .detail-section {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .detail-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--mist);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 7px;
+  }
+  .detail-text {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink);
+    white-space: pre-wrap;
+  }
+  .rag-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  .rag-badge.red    { background: #fef2f2; color: var(--pulse); }
+  .rag-badge.amber  { background: #fffbeb; color: var(--amber); }
+  .rag-badge.green  { background: #f0fdf4; color: var(--ok); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,17,23,0.5);
+    z-index: 300;
+    align-items: flex-end;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: 20px 20px 0 0;
+    padding: 20px;
+    width: 100%;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  .modal h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  /* ─── STATS VIEW ─── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--mist);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .progress-bar-wrap { margin-bottom: 10px; }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate);
+    margin-bottom: 5px;
+  }
+  .progress-bar {
+    height: 8px;
+    background: var(--fog);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="wordmark">
+      Jack's Notes
+      <span>Produal UK · Southern Area</span>
+    </div>
+    <div class="note-count" id="noteCount">0 notes</div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('new')">+ New</button>
+    <button class="tab" onclick="switchTab('notes')">Notes</button>
+    <button class="tab" onclick="switchTab('stats')">Activity</button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════
+     TAB 1 — NEW NOTE
+══════════════════════════════════════ -->
+<div class="view active" id="view-new">
+
+  <div class="card">
+    <div class="card-title">Visit Info</div>
+
+    <div class="field">
+      <label>Company / Account</label>
+      <input type="text" id="f-company" placeholder="e.g. Hoare Lea, Imtech, ISS Facilities">
+    </div>
+
+    <div class="field">
+      <label>Contact Name & Role</label>
+      <input type="text" id="f-contact" placeholder="e.g. James Lee, Senior BMS Engineer">
+    </div>
+
+    <div class="field">
+      <label>Visit Date</label>
+      <input type="date" id="f-date">
+    </div>
+
+    <div class="field">
+      <label>Visit Type</label>
+      <select id="f-type">
+        <option value="">Select...</option>
+        <option>Prospecting — First Visit</option>
+        <option>Technical Demo</option>
+        <option>Quotation Follow-Up</option>
+        <option>Project Scoping</option>
+        <option>Account Review</option>
+        <option>Lunch / Relationship</option>
+        <option>Site Survey</option>
+        <option>Complaint / Issue</option>
+        <option>Other</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Products Discussed</div>
+    <div class="tag-wrap" id="productTags">
+      <button class="tag" onclick="toggleTag(this)">Sensors</button>
+      <button class="tag" onclick="toggleTag(this)">Transmitters</button>
+      <button class="tag" onclick="toggleTag(this)">Room Controllers</button>
+      <button class="tag" onclick="toggleTag(this)">Wireless</button>
+      <button class="tag" onclick="toggleTag(this)">Actuators</button>
+      <button class="tag" onclick="toggleTag(this)">M-Bus Metering</button>
+      <button class="tag" onclick="toggleTag(this)">SyxthSense</button>
+      <button class="tag" onclick="toggleTag(this)">Produal</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Key Takeaways</div>
+    <div class="field voice-wrap">
+      <label>What came out of the visit?</label>
+      <textarea id="f-takeaways" rows="4" placeholder="Customer pain points, product interest, spec opportunities, competitor mentions..."></textarea>
+      <button class="mic-btn" onclick="toggleVoice('f-takeaways', this)" title="Voice input">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm6.5 10a1 1 0 0 1 1 1A7.5 7.5 0 0 1 13 19.43V22h-2v-2.57A7.5 7.5 0 0 1 4.5 12a1 1 0 0 1 2 0 5.5 5.5 0 0 0 11 0 1 1 0 0 1 1-1z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Opportunities & Pipeline</div>
+    <div class="field voice-wrap">
+      <label>Projects on the horizon?</label>
+      <textarea id="f-opps" rows="3" placeholder="Project names, estimated value, timeline, contract stage..."></textarea>
+      <button class="mic-btn" onclick="toggleVoice('f-opps', this)" title="Voice input">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm6.5 10a1 1 0 0 1 1 1A7.5 7.5 0 0 1 13 19.43V22h-2v-2.57A7.5 7.5 0 0 1 4.5 12a1 1 0 0 1 2 0 5.5 5.5 0 0 0 11 0 1 1 0 0 1 1-1z"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label>Estimated Value (£)</label>
+      <input type="text" id="f-value" placeholder="e.g. 5,000 or TBC">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Follow-Up Actions</div>
+    <div class="field voice-wrap">
+      <label>What needs to happen next?</label>
+      <textarea id="f-followup" rows="3" placeholder="Send datasheet, quote by [date], book demo, loop in internal team..."></textarea>
+      <button class="mic-btn" onclick="toggleVoice('f-followup', this)" title="Voice input">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm6.5 10a1 1 0 0 1 1 1A7.5 7.5 0 0 1 13 19.43V22h-2v-2.57A7.5 7.5 0 0 1 4.5 12a1 1 0 0 1 2 0 5.5 5.5 0 0 0 11 0 1 1 0 0 1 1-1z"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label>Due By</label>
+      <input type="date" id="f-duedate">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Account Sentiment</div>
+    <div class="rag-row">
+      <button class="rag-btn" data-rag="red"   onclick="selectRag('red')">🔴 Cold</button>
+      <button class="rag-btn" data-rag="amber" onclick="selectRag('amber')">🟡 Warm</button>
+      <button class="rag-btn" data-rag="green" onclick="selectRag('green')">🟢 Hot</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Extra Notes</div>
+    <div class="field voice-wrap">
+      <label>Anything else worth capturing</label>
+      <textarea id="f-notes" rows="3" placeholder="Competitors mentioned, internal contacts, cultural notes, parking situation..."></textarea>
+      <button class="mic-btn" onclick="toggleVoice('f-notes', this)" title="Voice input">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm6.5 10a1 1 0 0 1 1 1A7.5 7.5 0 0 1 13 19.43V22h-2v-2.57A7.5 7.5 0 0 1 4.5 12a1 1 0 0 1 2 0 5.5 5.5 0 0 0 11 0 1 1 0 0 1 1-1z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
+    <button class="btn btn-primary" onclick="saveNote()">Save Note</button>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════
+     TAB 2 — NOTES LIST
+══════════════════════════════════════ -->
+<div class="view" id="view-notes">
+
+  <div class="search-bar">
+    <span class="search-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </span>
+    <input type="text" id="searchInput" placeholder="Search company, contact, notes..." oninput="renderNotesList()">
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-chip active" onclick="setFilter('all', this)">All</button>
+    <button class="filter-chip" onclick="setFilter('green', this)">🟢 Hot</button>
+    <button class="filter-chip" onclick="setFilter('amber', this)">🟡 Warm</button>
+    <button class="filter-chip" onclick="setFilter('red', this)">🔴 Cold</button>
+    <button class="filter-chip" onclick="setFilter('followup', this)">⏰ Due Soon</button>
+  </div>
+
+  <div id="notesList"></div>
+
+</div>
+
+<!-- ══════════════════════════════════════
+     TAB 3 — ACTIVITY / STATS
+══════════════════════════════════════ -->
+<div class="view" id="view-stats">
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-num" id="s-total">0</div>
+      <div class="stat-lbl">Total Visits</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="s-month">0</div>
+      <div class="stat-lbl">This Month</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="s-followup">0</div>
+      <div class="stat-lbl">Open Actions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="s-hot">0</div>
+      <div class="stat-lbl">Hot Accounts</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Sentiment Breakdown</div>
+    <div id="ragBreakdown"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Visit Types</div>
+    <div id="typeBreakdown"></div>
+  </div>
+
+  <div class="card" style="margin-top:4px">
+    <div class="card-title">Data Management</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="exportData()">Export JSON</button>
+      <button class="btn btn-ghost" onclick="triggerImport()">Import JSON</button>
+    </div>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     DETAIL VIEW (overlay)
+══════════════════════════════════════ -->
+<div class="view" id="view-detail" style="display:none; padding:16px;">
+  <button class="back-btn" onclick="backToList()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Back to Notes
+  </button>
+  <div id="detailContent"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="noteModal">
+  <div class="modal">
+    <h3 id="modalTitle">Note Options</h3>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="editNoteFromModal()">Edit This Note</button>
+      <button class="btn btn-danger"  onclick="deleteNoteFromModal()">Delete Note</button>
+      <button class="btn btn-ghost"   onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════
+// STATE
+// ═══════════════════════════════
+let notes = [];
+let currentRag = '';
+let selectedProducts = [];
+let activeFilter = 'all';
+let activeRecognition = null;
+let currentDetailId = null;
+let modalNoteId = null;
+
+// ═══════════════════════════════
+// INIT
+// ═══════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  loadNotes();
+  // Default date to today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('f-date').value = today;
+  updateNoteCount();
+});
+
+// ═══════════════════════════════
+// TABS
+// ═══════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['new','notes','stats'][i] === name);
+  });
+  document.querySelectorAll('.view:not(#view-detail)').forEach(v => {
+    v.classList.remove('active');
+    v.style.display = '';
+  });
+  document.getElementById('view-detail').style.display = 'none';
+  const target = document.getElementById('view-' + name);
+  target.classList.add('active');
+
+  if (name === 'notes') renderNotesList();
+  if (name === 'stats') renderStats();
+}
+
+// ═══════════════════════════════
+// VOICE
+// ═══════════════════════════════
+function toggleVoice(fieldId, btn) {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    showToast('Speech recognition not supported in this browser');
+    return;
+  }
+
+  if (activeRecognition) {
+    activeRecognition.stop();
+    activeRecognition = null;
+    document.querySelectorAll('.mic-btn').forEach(b => b.classList.remove('recording'));
+    return;
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const rec = new SpeechRecognition();
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.lang = 'en-GB';
+
+  const textarea = document.getElementById(fieldId);
+  const existingText = textarea.value;
+  let interim = '';
+
+  rec.onstart = () => {
+    btn.classList.add('recording');
+    activeRecognition = rec;
+    showToast('Listening... tap mic to stop');
+  };
+
+  rec.onresult = (e) => {
+    interim = '';
+    let final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    if (final) {
+      textarea.value = (existingText ? existingText + ' ' : '') + final.trim();
+    }
+  };
+
+  rec.onerror = () => {
+    btn.classList.remove('recording');
+    activeRecognition = null;
+    showToast('Microphone error — check permissions');
+  };
+
+  rec.onend = () => {
+    btn.classList.remove('recording');
+    activeRecognition = null;
+  };
+
+  rec.start();
+}
+
+// ═══════════════════════════════
+// TAGS & RAG
+// ═══════════════════════════════
+function toggleTag(btn) {
+  btn.classList.toggle('selected');
+  selectedProducts = Array.from(document.querySelectorAll('#productTags .tag.selected'))
+    .map(t => t.textContent);
+}
+
+function selectRag(color) {
+  currentRag = currentRag === color ? '' : color;
+  document.querySelectorAll('.rag-btn').forEach(b => {
+    b.className = 'rag-btn';
+    if (b.dataset.rag === currentRag) b.classList.add('selected-' + currentRag);
+  });
+}
+
+// ═══════════════════════════════
+// SAVE / CLEAR
+// ═══════════════════════════════
+function saveNote() {
+  const company = document.getElementById('f-company').value.trim();
+  if (!company) { showToast('Please enter a company name'); return; }
+
+  const note = {
+    id: Date.now().toString(),
+    company,
+    contact:   document.getElementById('f-contact').value.trim(),
+    date:      document.getElementById('f-date').value,
+    type:      document.getElementById('f-type').value,
+    products:  [...selectedProducts],
+    takeaways: document.getElementById('f-takeaways').value.trim(),
+    opps:      document.getElementById('f-opps').value.trim(),
+    value:     document.getElementById('f-value').value.trim(),
+    followup:  document.getElementById('f-followup').value.trim(),
+    duedate:   document.getElementById('f-duedate').value,
+    rag:       currentRag,
+    notes:     document.getElementById('f-notes').value.trim(),
+    created:   new Date().toISOString(),
+  };
+
+  // Check if editing
+  const editId = document.getElementById('view-new').dataset.editId;
+  if (editId) {
+    const idx = notes.findIndex(n => n.id === editId);
+    if (idx > -1) {
+      note.id = editId;
+      note.created = notes[idx].created;
+      notes[idx] = note;
+    }
+    delete document.getElementById('view-new').dataset.editId;
+    showToast('Note updated ✓');
+  } else {
+    notes.unshift(note);
+    showToast('Note saved ✓');
+  }
+
+  persistNotes();
+  clearForm();
+  updateNoteCount();
+}
+
+function clearForm() {
+  ['f-company','f-contact','f-type','f-takeaways','f-opps','f-value','f-followup','f-duedate','f-notes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  document.querySelectorAll('#productTags .tag').forEach(t => t.classList.remove('selected'));
+  selectedProducts = [];
+  currentRag = '';
+  document.querySelectorAll('.rag-btn').forEach(b => b.className = 'rag-btn');
+  delete document.getElementById('view-new').dataset.editId;
+}
+
+// ═══════════════════════════════
+// PERSIST
+// ═══════════════════════════════
+function persistNotes() {
+  localStorage.setItem('jacks_notes', JSON.stringify(notes));
+}
+function loadNotes() {
+  try {
+    notes = JSON.parse(localStorage.getItem('jacks_notes') || '[]');
+  } catch { notes = []; }
+}
+
+// ═══════════════════════════════
+// LIST VIEW
+// ═══════════════════════════════
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderNotesList();
+}
+
+function renderNotesList() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  const today = new Date().toISOString().split('T')[0];
+
+  let filtered = notes.filter(n => {
+    const text = [n.company, n.contact, n.takeaways, n.followup, n.notes, n.opps].join(' ').toLowerCase();
+    if (q && !text.includes(q)) return false;
+    if (activeFilter === 'green')   return n.rag === 'green';
+    if (activeFilter === 'amber')   return n.rag === 'amber';
+    if (activeFilter === 'red')     return n.rag === 'red';
+    if (activeFilter === 'followup') return n.duedate && n.duedate >= today && n.duedate <= addDays(today, 7);
+    return true;
+  });
+
+  const el = document.getElementById('notesList');
+  if (!filtered.length) {
+    el.innerHTML = `<div class="empty-state">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <h3>No notes yet</h3>
+      <p>Tap <strong>+ New</strong> after your next visit</p>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = filtered.map(n => {
+    const ragClass = n.rag ? 'rag-' + n.rag : 'rag-none';
+    const tags = n.products.length ? n.products.map(p => `<span class="nc-tag">${p}</span>`).join('') : '';
+    const followupLine = n.followup
+      ? `<div class="nc-followup">⏰ ${n.followup.slice(0,60)}${n.followup.length > 60 ? '…' : ''}</div>` : '';
+    return `
+    <div class="note-card ${ragClass}" onclick="openDetail('${n.id}')">
+      <div class="nc-top">
+        <div class="nc-company">${esc(n.company)}</div>
+        <div class="nc-date">${fmtDate(n.date)}</div>
+      </div>
+      ${n.contact ? `<div class="nc-contact">${esc(n.contact)}${n.type ? ' · ' + n.type : ''}</div>` : ''}
+      ${tags ? `<div class="nc-tags">${tags}</div>` : ''}
+      ${n.takeaways ? `<div class="nc-preview">${esc(n.takeaways)}</div>` : ''}
+      ${followupLine}
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════
+// DETAIL VIEW
+// ═══════════════════════════════
+function openDetail(id) {
+  const n = notes.find(x => x.id === id);
+  if (!n) return;
+  currentDetailId = id;
+
+  const ragLabel = { red:'🔴 Cold', amber:'🟡 Warm', green:'🟢 Hot' }[n.rag] || '';
+  const ragClass = n.rag || '';
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-company">${esc(n.company)}</div>
+      <div class="detail-meta">${fmtDate(n.date)}${n.type ? ' · ' + n.type : ''}${n.contact ? '<br>' + n.contact : ''}</div>
+      ${ragLabel ? `<div class="rag-badge ${ragClass}" style="margin-top:10px">${ragLabel}</div>` : ''}
+    </div>
+
+    ${n.products.length ? section('Products Discussed', n.products.join(', ')) : ''}
+    ${n.takeaways ? section('Key Takeaways', n.takeaways) : ''}
+    ${n.opps ? section('Opportunities & Pipeline', n.opps + (n.value ? `\n\nEstimated value: £${n.value}` : '')) : ''}
+    ${n.followup ? section('Follow-Up Actions', n.followup + (n.duedate ? `\n\nDue: ${fmtDate(n.duedate)}` : '')) : ''}
+    ${n.notes ? section('Extra Notes', n.notes) : ''}
+
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn btn-ghost" onclick="openModal('${id}')">Options</button>
+      <button class="btn btn-primary" onclick="editNote('${id}')">Edit</button>
+    </div>
+  `;
+
+  // Show detail
+  document.querySelectorAll('.view').forEach(v => { v.classList.remove('active'); v.style.display=''; });
+  const dv = document.getElementById('view-detail');
+  dv.style.display = 'block';
+  dv.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function section(label, text) {
+  return `<div class="detail-section">
+    <div class="detail-label">${label}</div>
+    <div class="detail-text">${esc(text)}</div>
+  </div>`;
+}
+
+function backToList() {
+  document.getElementById('view-detail').style.display = 'none';
+  document.getElementById('view-detail').classList.remove('active');
+  switchTab('notes');
+}
+
+// ═══════════════════════════════
+// EDIT / DELETE
+// ═══════════════════════════════
+function editNote(id) {
+  const n = notes.find(x => x.id === id);
+  if (!n) return;
+  closeModal();
+
+  // populate form
+  document.getElementById('f-company').value   = n.company;
+  document.getElementById('f-contact').value   = n.contact;
+  document.getElementById('f-date').value      = n.date;
+  document.getElementById('f-type').value      = n.type;
+  document.getElementById('f-takeaways').value = n.takeaways;
+  document.getElementById('f-opps').value      = n.opps;
+  document.getElementById('f-value').value     = n.value;
+  document.getElementById('f-followup').value  = n.followup;
+  document.getElementById('f-duedate').value   = n.duedate;
+  document.getElementById('f-notes').value     = n.notes;
+
+  selectedProducts = [...n.products];
+  document.querySelectorAll('#productTags .tag').forEach(t => {
+    t.classList.toggle('selected', selectedProducts.includes(t.textContent));
+  });
+
+  currentRag = n.rag || '';
+  document.querySelectorAll('.rag-btn').forEach(b => {
+    b.className = 'rag-btn';
+    if (b.dataset.rag === currentRag) b.classList.add('selected-' + currentRag);
+  });
+
+  document.getElementById('view-new').dataset.editId = id;
+
+  document.getElementById('view-detail').style.display = 'none';
+  document.getElementById('view-detail').classList.remove('active');
+  switchTab('new');
+  window.scrollTo(0,0);
+}
+
+function deleteNote(id) {
+  notes = notes.filter(n => n.id !== id);
+  persistNotes();
+  updateNoteCount();
+  showToast('Note deleted');
+  closeModal();
+  backToList();
+}
+
+// ═══════════════════════════════
+// MODAL
+// ═══════════════════════════════
+function openModal(id) {
+  modalNoteId = id;
+  const n = notes.find(x => x.id === id);
+  document.getElementById('modalTitle').textContent = n ? n.company : 'Note Options';
+  document.getElementById('noteModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('noteModal').classList.remove('open');
+}
+function editNoteFromModal()   { editNote(modalNoteId); }
+function deleteNoteFromModal() { deleteNote(modalNoteId); }
+
+document.getElementById('noteModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('noteModal')) closeModal();
+});
+
+// ═══════════════════════════════
+// STATS
+// ═══════════════════════════════
+function renderStats() {
+  const total = notes.length;
+  const thisMonth = notes.filter(n => {
+    if (!n.date) return false;
+    const d = new Date(n.date);
+    const now = new Date();
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).length;
+  const followupOpen = notes.filter(n => n.followup && n.followup.trim()).length;
+  const hot = notes.filter(n => n.rag === 'green').length;
+
+  document.getElementById('s-total').textContent   = total;
+  document.getElementById('s-month').textContent   = thisMonth;
+  document.getElementById('s-followup').textContent = followupOpen;
+  document.getElementById('s-hot').textContent      = hot;
+
+  // RAG breakdown
+  const red   = notes.filter(n => n.rag === 'red').length;
+  const amber = notes.filter(n => n.rag === 'amber').length;
+  const green = notes.filter(n => n.rag === 'green').length;
+  const t = total || 1;
+  document.getElementById('ragBreakdown').innerHTML = [
+    ['🟢 Hot',  green, '#16a34a'],
+    ['🟡 Warm', amber, '#d97706'],
+    ['🔴 Cold', red,   '#ef4444'],
+  ].map(([label, count, color]) => `
+    <div class="progress-bar-wrap">
+      <div class="progress-label"><span>${label}</span><span>${count}</span></div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${Math.round(count/t*100)}%;background:${color}"></div>
+      </div>
+    </div>`).join('');
+
+  // Visit type breakdown
+  const typeCounts = {};
+  notes.forEach(n => { if (n.type) typeCounts[n.type] = (typeCounts[n.type]||0)+1; });
+  const sorted = Object.entries(typeCounts).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('typeBreakdown').innerHTML = sorted.length ? sorted.map(([type, count]) => `
+    <div class="progress-bar-wrap">
+      <div class="progress-label"><span>${type}</span><span>${count}</span></div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${Math.round(count/t*100)}%;background:var(--signal)"></div>
+      </div>
+    </div>`).join('') : '<p style="color:var(--mist);font-size:13px">No data yet</p>';
+}
+
+// ═══════════════════════════════
+// IMPORT / EXPORT
+// ═══════════════════════════════
+function exportData() {
+  const blob = new Blob([JSON.stringify(notes, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `jacks-notes-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function triggerImport() {
+  document.getElementById('importFile').click();
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (!Array.isArray(imported)) throw new Error();
+      notes = [...imported, ...notes].filter((n,i,arr) => arr.findIndex(x=>x.id===n.id)===i);
+      persistNotes();
+      updateNoteCount();
+      renderStats();
+      showToast(`Imported ${imported.length} notes ✓`);
+    } catch {
+      showToast('Invalid file — could not import');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ═══════════════════════════════
+// HELPERS
+// ═══════════════════════════════
+function updateNoteCount() {
+  document.getElementById('noteCount').textContent = notes.length + (notes.length === 1 ? ' note' : ' notes');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  const [y,m,day] = d.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+}
+
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function addDays(dateStr, n) {
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() + n);
+  return d.toISOString().split('T')[0];
+}
+</script>
+</body>
+</html>
